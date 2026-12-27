@@ -68,7 +68,7 @@ router.post("/newuser",[
       success=true;
         
       // requesting the user for otp verification 
-     await sendotp({ _id: user._id, email: user.email }, res);
+     await sendotp({ _id: user._id, email: user.email });
 
      res.json({success,userId:user._id,token:authtoken})
      //res.send(req.body);
@@ -81,8 +81,7 @@ router.post("/newuser",[
 }) 
 
 // send otp verification email
-const sendotp= async({_id,email},res)=>{ // the id and email might need to be changed
- try {
+const sendotp= async({_id,email})=>{
    // generate a 4 digit otp
    const otp=`${Math.floor (1000+Math.random()*9000)}`; 
    
@@ -98,26 +97,19 @@ const sendotp= async({_id,email},res)=>{ // the id and email might need to be ch
    const saltt=await bcrypt.genSalt(10);
    const hashotp= await bcrypt.hash(otp,saltt);
    // create the user id with the otp;
-   userotp =await Otp.create({
+   await Otp.create({
      userId: _id,
      otp:hashotp,
       
    })
 
-   /// send mail
-   transporter.sendMail(mailoptions, (error, info) => {
-     if (error) {
-       console.error(error);
-       return res.status(500).json({ success: false, message: "Failed to send email", error: error.message });
-     } else {
-       console.log(info.response);
-       return res.status(200).json({ success: true, message: "Email sent successfully" });
-     }
-   });
- } catch (error) {
-   console.error(error.message);
-   res.status(500).json({ success: false, message: "Internal server error", error: error.message });
- }
+   try {
+     const info = await transporter.sendMail(mailoptions);
+     console.log("OTP email sent:", info.response);
+   } catch (error) {
+     console.error("Nodemailer failed to send OTP email:", error);
+     throw error;
+   }
 };
 
 
