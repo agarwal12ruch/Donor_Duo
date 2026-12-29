@@ -5,13 +5,12 @@ import { initializeApp } from "firebase/app";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-    apiKey: "AIzaSyDEkm6F3lxk7w9JjKgSTUMoCwJqASK8shQ",
-    authDomain: "memlane-bfb05.firebaseapp.com",
-    projectId: "memlane-bfb05",
-    storageBucket: "memlane-bfb05.appspot.com",
-    messagingSenderId: "107023846667",
-    appId: "1:107023846667:web:1aa5178e342f91320ba60e",
-    measurementId: "G-NJ6YXPFH5H"
+  apiKey: "AIzaSyBtODEVGt2p314B0PBwiha17KyScPOUlhw",
+  authDomain: "donor-duo.firebaseapp.com",
+  projectId: "donor-duo",
+  storageBucket: "donor-duo.firebasestorage.app",
+  messagingSenderId: "857389220643",
+  appId: "1:857389220643:web:5996a115557bac58454296"
 };
 
 // Initialize Firebase

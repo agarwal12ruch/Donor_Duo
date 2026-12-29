@@ -1,9 +1,7 @@
 import React, { useState, useRef, useContext } from 'react';
 import './becomeDonor.css';
 import DonorContext from '../../Context/DonorData/DonorContext';
-import { useLocation } from 'react-router-dom';
-import app from "../../firebase"
-import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage"
+
 
 const BecomeDonor = () => {
   // Random hospital names for the dropdown
@@ -26,26 +24,86 @@ const BecomeDonor = () => {
 
 
   }
-  const filechange = async (e,field) => {
-    const file = e.target.files[0];
-    setuploading(true);
-    // console.log(file);
-    if (file) {
-      const storage = getStorage(app);
-      const storageRef = ref(storage, "files/" + file.name)
-      await uploadBytes(storageRef, file);
-      const downloadurl = await getDownloadURL(storageRef);
-      // console.log(downloadurl);
-      setuploading(false);
-      setdata(prevnote => ({
-        ...prevnote, [field]: downloadurl
-      }))
-      if (field === "image") {
-        setProfilePhoto(URL.createObjectURL(file));
-      }
+const filechange = async (e, field) => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  // Validate file type
+  if (field === "image" && !file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  if (
+    field === "certificate" &&
+    !file.type.startsWith("image/") &&
+    file.type !== "application/pdf"
+  ) {
+    alert("Please select a PDF or image for the certificate.");
+    return;
+  }
+
+  setuploading(true);
+
+  try {
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+    if (!cloudName || !uploadPreset) {
+      throw new Error("Cloudinary configuration is missing.");
     }
 
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", uploadPreset);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error?.message || "Upload failed");
+    }
+
+    const downloadurl = result.secure_url;
+
+    setdata(prevnote => ({
+      ...prevnote,
+      [field]: downloadurl
+    }));
+
+    if (field === "image") {
+      setProfilePhoto(URL.createObjectURL(file));
+    }
+
+    if (field === "certificate") {
+      setMedicalCertificateName(file.name);
+    }
+
+    alert("File uploaded successfully!");
+
+    console.log("Cloudinary URL:", downloadurl);
+
+  } catch (error) {
+    console.error("Cloudinary upload error:", error);
+    alert(error.message || "Something went wrong while uploading.");
+
+    e.target.value = "";
+
+  } finally {
+    setuploading(false);
   }
+};
+
+  
   // console.log(hosp_id);
   const hospitals = [
     "City General Hospital",
